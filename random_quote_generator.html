@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Random Quote Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --border: #e4e0d8;
+    --accent: #2d6a4f;
+    --accent2: #b5838d;
+    --text: #1a1a1a;
+    --muted: #8a8070;
+    --tag-bg: #edf6f0;
+    --tag-text: #2d6a4f;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  header {
+    width: 100%;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+  .logo span { color: var(--accent); }
+  .quote-count {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+    border-radius: 99px;
+  }
+
+  main {
+    width: 100%;
+    max-width: 680px;
+    padding: 60px 20px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+  }
+
+  /* Category filter */
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .cat-btn {
+    padding: 6px 16px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cat-btn:hover, .cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Quote card */
+  .quote-card {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 52px 48px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    position: relative;
+    min-height: 300px;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+  }
+  .quote-card.fade { opacity: 0; }
+  .open-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem;
+    color: var(--accent);
+    line-height: 0.6;
+    opacity: 0.18;
+    position: absolute;
+    top: 28px;
+    left: 40px;
+    user-select: none;
+  }
+  .quote-category {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--tag-bg);
+    padding: 4px 12px;
+    border-radius: 99px;
+    align-self: flex-start;
+  }
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .quote-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .author-line {
+    height: 1.5px;
+    width: 32px;
+    background: var(--accent2);
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .author-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .author-role {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Action row */
+  .action-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    justify-content: center;
+  }
+  .btn-new {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    padding: 14px 36px;
+    border-radius: 99px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn-new:hover { opacity: 0.88; }
+  .btn-new:active { transform: scale(0.97); }
+
+  .btn-copy {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-fav {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .btn-fav:hover, .btn-fav.active { border-color: var(--accent2); color: var(--accent2); }
+
+  /* Favorites */
+  .fav-section { width: 100%; display: none; flex-direction: column; gap: 12px; }
+  .fav-section.show { display: flex; }
+  .section-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fav-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .fav-item-text { flex: 1; }
+  .fav-item-q { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-style: italic; color: var(--text); line-height: 1.5; }
+  .fav-item-a { font-size: 0.78rem; color: var(--muted); margin-top: 4px; font-weight: 500; }
+  .btn-unfav {
+    background: transparent; border: none; color: var(--accent2);
+    font-size: 1rem; cursor: pointer; flex-shrink: 0; padding: 2px 4px;
+    transition: opacity 0.2s;
+  }
+  .btn-unfav:hover { opacity: 0.6; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: transform 0.3s, opacity 0.3s;
+    opacity: 0;
+    z-index: 99;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 480px) {
+    .quote-card { padding: 40px 28px 32px; }
+    .quote-text { font-size: 1.25rem; }
+    header { padding: 18px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">quote<span>.</span>daily</div>
+  <div class="quote-count" id="quoteCount">30 quotes</div>
+</header>
+
+<main>
+
+  <!-- Category filter -->
+  <div class="categories" id="catRow"></div>
+
+  <!-- Quote card -->
+  <div class="quote-card" id="quoteCard">
+    <div class="open-quote">"</div>
+    <span class="quote-category" id="qCat">Motivation</span>
+    <p class="quote-text" id="qText"></p>
+    <div class="quote-author">
+      <div class="author-line"></div>
+      <div>
+        <div class="author-name" id="qAuthor"></div>
+        <div class="author-role" id="qRole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-row">
+    <button class="btn-copy" id="btnCopy" title="Copy quote" onclick="copyQuote()">📋</button>
+    <button class="btn-new" onclick="newQuote()">New Quote</button>
+    <button class="btn-fav" id="btnFav" title="Save to favourites" onclick="toggleFav()">♡</button>
+  </div>
+
+  <!-- Favourites -->
+  <div class="fav-section" id="favSection">
+    <div class="section-title">Saved Quotes</div>
+    <div id="favList"></div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const quotes = [
+  { text: "The only way to do great work is to love what you do.", author: "Steve Jobs", role: "Co-founder, Apple", cat: "Motivation" },
+  { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein", role: "Physicist", cat: "Motivation" },
+  { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius", role: "Philosopher", cat: "Motivation" },
+  { text: "Life is what happens when you're busy making other plans.", author: "John Lennon", role: "Musician", cat: "Life" },
+  { text: "The purpose of our lives is to be happy.", author: "Dalai Lama", role: "Spiritual Leader", cat: "Life" },
+  { text: "Get busy living or get busy dying.", author: "Stephen King", role: "Author", cat: "Life" },
+  { text: "You only live once, but if you do it right, once is enough.", author: "Mae West", role: "Actress", cat: "Life" },
+  { text: "Spread love everywhere you go. Let no one ever come to you without leaving happier.", author: "Mother Teresa", role: "Humanitarian", cat: "Wisdom" },
+  { text: "When you reach the end of your rope, tie a knot in it and hang on.", author: "Franklin D. Roosevelt", role: "U.S. President", cat: "Wisdom" },
+  { text: "Always remember that you are absolutely unique. Just like everyone else.", author: "Margaret Mead", role: "Anthropologist", cat: "Wisdom" },
+  { text: "Do not go where the path may lead, go instead where there is no path and leave a trail.", author: "Ralph Waldo Emerson", role: "Philosopher", cat: "Wisdom" },
+  { text: "You will face many defeats in life, but never let yourself be defeated.", author: "Maya Angelou", role: "Poet & Author", cat: "Courage" },
+  { text: "The greatest glory in living lies not in never falling, but in rising every time we fall.", author: "Nelson Mandela", role: "Former President of South Africa", cat: "Courage" },
+  { text: "Courage is not the absence of fear, but taking action in spite of it.", author: "Mark Twain", role: "Author", cat: "Courage" },
+  { text: "In the end, it's not the years in your life that count. It's the life in your years.", author: "Abraham Lincoln", role: "U.S. President", cat: "Life" },
+  { text: "Never let the fear of striking out keep you from playing the game.", author: "Babe Ruth", role: "Baseball Legend", cat: "Courage" },
+  { text: "Money and success don't change people; they merely amplify what is already there.", author: "Will Smith", role: "Actor", cat: "Success" },
+  { text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs", role: "Co-founder, Apple", cat: "Success" },
+  { text: "Not how long, but how well you have lived is the main thing.", author: "Seneca", role: "Stoic Philosopher", cat: "Wisdom" },
+  { text: "If life were predictable it would cease to be life, and be without flavor.", author: "Eleanor Roosevelt", role: "Former First Lady", cat: "Life" },
+  { text: "The mind is everything. What you think you become.", author: "Buddha", role: "Spiritual Teacher", cat: "Wisdom" },
+  { text: "An unexamined life is not worth living.", author: "Socrates", role: "Philosopher", cat: "Wisdom" },
+  { text: "Turn your wounds into wisdom.", author: "Oprah Winfrey", role: "Media Executive", cat: "Motivation" },
+  { text: "The secret of getting ahead is getting started.", author: "Mark Twain", role: "Author", cat: "Success" },
+  { text: "It always seems impossible until it's done.", author: "Nelson Mandela", role: "Former President of South Africa", cat: "Motivation" },
+  { text: "Whether you think you can or you think you can't, you're right.", author: "Henry Ford", role: "Industrialist", cat: "Success" },
+  { text: "I have not failed. I've just found 10,000 ways that won't work.", author: "Thomas Edison", role: "Inventor", cat: "Success" },
+  { text: "A person who never made a mistake never tried anything new.", author: "Albert Einstein", role: "Physicist", cat: "Wisdom" },
+  { text: "The only impossible journey is the one you never begin.", author: "Tony Robbins", role: "Life Coach", cat: "Motivation" },
+  { text: "In this life we cannot do great things. We can only do small things with great love.", author: "Mother Teresa", role: "Humanitarian", cat: "Life" },
+];
+
+const cats = ['All', ...new Set(quotes.map(q => q.cat))];
+let activeCat = 'All';
+let currentQuote = null;
+let favorites = JSON.parse(localStorage.getItem('qg_favs') || '[]');
+let lastIndex = -1;
+
+function saveFavs() {
+  try { localStorage.setItem('qg_favs', JSON.stringify(favorites)); } catch(e) {}
+}
+
+function filteredQuotes() {
+  return activeCat === 'All' ? quotes : quotes.filter(q => q.cat === activeCat);
+}
+
+function renderCats() {
+  const row = document.getElementById('catRow');
+  row.innerHTML = cats.map(c => `
+    <button class="cat-btn ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>
+  `).join('');
+}
+
+function setCat(c) {
+  activeCat = c;
+  renderCats();
+  lastIndex = -1;
+  newQuote();
+}
+
+function newQuote() {
+  const pool = filteredQuotes();
+  if (!pool.length) return;
+  let idx;
+  do { idx = Math.floor(Math.random() * pool.length); } while (pool.length > 1 && idx === lastIndex);
+  lastIndex = idx;
+  currentQuote = pool[idx];
+
+  const card = document.getElementById('quoteCard');
+  card.classList.add('fade');
+  setTimeout(() => {
+    document.getElementById('qText').textContent = currentQuote.text;
+    document.getElementById('qAuthor').textContent = currentQuote.author;
+    document.getElementById('qRole').textContent = currentQuote.role;
+    document.getElementById('qCat').textContent = currentQuote.cat;
+    updateFavBtn();
+    card.classList.remove('fade');
+  }, 300);
+}
+
+function isFaved(q) {
+  return favorites.some(f => f.text === q.text);
+}
+
+function toggleFav() {
+  if (!currentQuote) return;
+  if (isFaved(currentQuote)) {
+    favorites = favorites.filter(f => f.text !== currentQuote.text);
+    showToast('Removed from saved');
+  } else {
+    favorites.push(currentQuote);
+    showToast('Quote saved!');
+  }
+  saveFavs();
+  updateFavBtn();
+  renderFavs();
+}
+
+function updateFavBtn() {
+  const btn = document.getElementById('btnFav');
+  if (currentQuote && isFaved(currentQuote)) {
+    btn.textContent = '♥';
+    btn.classList.add('active');
+  } else {
+    btn.textContent = '♡';
+    btn.classList.remove('active');
+  }
+}
+
+function copyQuote() {
+  if (!currentQuote) return;
+  const text = `"${currentQuote.text}" — ${currentQuote.author}`;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied!')).catch(() => showToast('Could not copy'));
+}
+
+function renderFavs() {
+  const sec = document.getElementById('favSection');
+  const list = document.getElementById('favList');
+  if (!favorites.length) { sec.classList.remove('show'); return; }
+  sec.classList.add('show');
+  list.innerHTML = favorites.map((f, i) => `
+    <div class="fav-item">
+      <div class="fav-item-text">
+        <div class="fav-item-q">"${escHtml(f.text)}"</div>
+        <div class="fav-item-a">— ${escHtml(f.author)}</div>
+      </div>
+      <button class="btn-unfav" title="Remove" onclick="removeFav(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeFav(i) {
+  favorites.splice(i, 1);
+  saveFavs();
+  updateFavBtn();
+  renderFavs();
+  showToast('Removed');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.getElementById('quoteCount').textContent = quotes.length + ' quotes';
+renderCats();
+newQuote();
+renderFavs();
+</script>
+</body>
+</html>
